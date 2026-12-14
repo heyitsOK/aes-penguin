@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aes-penguin.omark212378.workers.dev/sitemap.xml
