@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare encrypted penguin images and trace how AES-CBC recovers a message, one block at a time.">
+  <title>AES in pictures | Python Crypto Challenge</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./trace.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header wrap">
+    <span>Python Crypto Challenge</span>
+    <a href="https://github.com/heyitsOK/python-crypto-challenge">View on GitHub ↗</a>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="intro">
+        <h1 id="title">AES in<br>pictures.</h1>
+        <p>One penguin, two ways to encrypt it. Drag the divider to see what each mode leaves visible.</p>
+        <a class="jump" href="#cbc">Trace CBC decryption ↓</a>
+      </div>
+      <figure class="comparison">
+        <div class="picture" id="picture">
+          <img src="./assets/cbc_tux.png" width="441" height="535" alt="CBC output with no visible penguin outline">
+          <img class="ecb-image" src="./assets/ecb_tux.png" width="441" height="535" alt="ECB output with a visible penguin outline">
+          <span class="divider" aria-hidden="true"></span>
+        </div>
+        <label class="slider-label" for="split"><span>ECB</span><span>Image split</span><span>CBC</span></label>
+        <input id="split" type="range" min="0" max="100" value="50" aria-valuetext="50% ECB, 50% CBC">
+      </figure>
+    </section>
+    <section class="notes" aria-label="Comparing the encryption modes">
+      <div><h2>ECB preserves patterns</h2><p>Identical 16-byte input blocks encrypt to identical output blocks. The penguin’s outline remains visible.</p></div>
+      <div><h2>CBC chains blocks</h2><p>Before encryption, each block is XORed with the preceding ciphertext block. The first uses an initialization vector (IV). The visible pattern disappears in this example.</p></div>
+    </section>
+    <section id="cbc" class="walkthrough" aria-labelledby="cbc-title">
+      <div>
+        <h2 id="cbc-title">Recovering the message</h2>
+        <p>Follow two real AES-128 blocks encrypted with a fixed demo key and IV. XOR combines bytes bit by bit.</p>
+        <a href="https://github.com/heyitsOK/python-crypto-challenge/blob/main/part1.py">Read the Python exercise ↗</a>
+      </div>
+      <div class="trace">
+        <fieldset>
+          <legend>Ciphertext block</legend>
+          <label><input type="radio" name="block" value="0" checked> Block 1</label>
+          <label><input type="radio" name="block" value="1"> Block 2</label>
+        </fieldset>
+        <div aria-live="polite" aria-atomic="true">
+          <dl>
+            <dt>Selected ciphertext</dt><dd><code id="ciphertext"></code></dd>
+            <dt>After AES block decryption</dt><dd><code id="intermediate"></code></dd>
+            <dt id="previous-label">XOR with the IV</dt><dd><code id="previous"></code></dd>
+            <dt>Recovered plaintext bytes</dt><dd><code id="plaintext"></code></dd>
+          </dl>
+          <p class="result"><span>Decoded text</span><code id="decoded"></code></p>
+        </div>
+        <noscript>Enable JavaScript to explore the CBC blocks.</noscript>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

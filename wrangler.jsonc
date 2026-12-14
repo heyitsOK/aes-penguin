@@ -1,0 +1,8 @@
+{
+  "name": "python-crypto-challenge",
+  "compatibility_date": "2026-12-13",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./docs"
+  }
+}
