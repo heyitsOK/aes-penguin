@@ -1,5 +1,5 @@
 {
-  "name": "python-crypto-challenge",
+  "name": "aes-penguin",
   "private": true,
   "scripts": {
     "build": "esbuild web/block-select.jsx --bundle --minify --legal-comments=linked --global-name=blockSelect --outfile=docs/block-select.js && cat node_modules/@ui-sdk/react/LICENSE node_modules/@ui-sdk/core/LICENSE node_modules/react/LICENSE node_modules/react-dom/LICENSE node_modules/scheduler/LICENSE >> docs/block-select.js.LEGAL.txt"

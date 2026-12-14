@@ -1,4 +1,4 @@
-# Python Crypto Challenge
+# AES Penguin
 
 Two exercises show how AES block modes change the way data is encrypted and decrypted.
 

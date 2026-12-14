@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare encrypted penguin images and trace how AES-CBC recovers a message, one block at a time.">
-  <title>AES: ECB vs CBC | Python Crypto Challenge</title>
+  <title>AES: ECB vs CBC | AES Penguin</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./trace.js"></script>
   <script defer src="./block-select.js"></script>
@@ -12,8 +12,8 @@
 </head>
 <body>
   <header class="site-header wrap">
-    <span><span class="prompt" aria-hidden="true">$ </span>Python Crypto Challenge</span>
-    <a href="https://github.com/heyitsOK/python-crypto-challenge">View on GitHub ↗</a>
+    <span><span class="prompt" aria-hidden="true">$ </span>AES Penguin</span>
+    <a href="https://github.com/heyitsOK/aes-penguin">View on GitHub ↗</a>
   </header>
   <main class="wrap">
     <section class="hero" aria-labelledby="title">
@@ -41,7 +41,7 @@
         <h2 id="cbc-title">Recovering the message</h2>
         <p>Cipher Block Chaining (CBC) is an AES mode used to keep data private in file formats and older network protocols. Chaining helps hide repeated patterns like the penguin outline above. CBC provides confidentiality. Detecting tampering requires a separate authentication mechanism.</p>
         <p>Type a message below to see how CBC turns text into ciphertext and how someone with the same key and IV recovers it.</p>
-        <a href="https://github.com/heyitsOK/python-crypto-challenge/blob/main/part1.py">Read the Python exercise ↗</a>
+        <a href="https://github.com/heyitsOK/aes-penguin/blob/main/part1.py">Read the Python exercise ↗</a>
       </div>
       <div class="message-form">
         <label for="message">Sample text</label>
