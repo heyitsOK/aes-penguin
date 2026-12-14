@@ -4,7 +4,7 @@ Two exercises show how AES block modes change the way data is encrypted and decr
 
 ## Interactive demo
 
-**[Open the live demo](https://python-crypto-challenge.omark212378.workers.dev/).**
+**[Open the live demo](https://aes-penguin.omark212378.workers.dev/).**
 
 The static demo in [`docs/`](docs/) compares the checked-in ECB and CBC penguin images and lets you encrypt and decrypt your own sample text with AES-128-CBC. The image comparison uses PNG previews of the original BMP outputs. The walkthrough uses the browser’s Web Crypto API and visualizes UTF-8 encoding, padding, XOR chaining, and block encryption and decryption. Open it over HTTPS or localhost to use Web Crypto.
 
