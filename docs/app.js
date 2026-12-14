@@ -55,6 +55,30 @@ function renderBytes(id, bytes, dataBytes = blockSize) {
   document.getElementById(id).replaceChildren(...cells);
 }
 
+for (const pair of document.querySelectorAll('.xor-inputs')) {
+  const output = document.getElementById(pair.dataset.xorOutput);
+  const grids = [...pair.querySelectorAll('.bytes'), output];
+  const panel = pair.closest('[role="tabpanel"]');
+  let highlighted = [];
+
+  function clearHighlight() {
+    for (const cell of highlighted) cell.classList.remove('is-paired');
+    highlighted = [];
+  }
+
+  panel.addEventListener('pointerover', event => {
+    const cell = event.target.closest('.bytes > span');
+    if (highlighted.includes(cell)) return;
+    clearHighlight();
+    if (!cell || !grids.includes(cell.parentElement)) return;
+
+    const index = Array.from(cell.parentElement.children).indexOf(cell);
+    highlighted = grids.map(grid => grid.children[index]);
+    for (const match of highlighted) match.classList.add('is-paired');
+  });
+  panel.addEventListener('pointerleave', clearHighlight);
+}
+
 function showBlock() {
   const index = selectedBlock;
   const block = inspectBlock(trace, index);
