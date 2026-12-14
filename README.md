@@ -6,7 +6,7 @@ Two exercises show how AES block modes change the way data is encrypted and decr
 
 **[Open the live demo](https://python-crypto-challenge.omark212378.workers.dev/).**
 
-The static demo in [`docs/`](docs/) compares the checked-in ECB and CBC penguin images and lets you trace CBC decryption through two AES-128 blocks. The image comparison uses PNG previews of the original BMP outputs. The decryption walkthrough uses a fixed example so the same byte values appear on each visit.
+The static demo in [`docs/`](docs/) compares the checked-in ECB and CBC penguin images and lets you encrypt and decrypt your own sample text with AES-128-CBC. The image comparison uses PNG previews of the original BMP outputs. The walkthrough uses the browser’s Web Crypto API and visualizes UTF-8 encoding, padding, XOR chaining, and block encryption and decryption. Open it over HTTPS or localhost to use Web Crypto.
 
 Run it locally from the repository root:
 
@@ -14,7 +14,7 @@ Run it locally from the repository root:
 python3 -m http.server 8000 --directory docs
 ```
 
-Open [the local demo](http://localhost:8000/). The browser demo needs no Python packages, build step, or backend.
+Open [the local demo](http://localhost:8000/). The browser demo needs no Python packages or backend. The custom block selector uses shadcn’s UI SDK. Its bundle is checked into `docs/` for static hosting. If you edit `web/block-select.jsx`, regenerate the bundle with `npm ci` followed by `npm run build`.
 
 ## Deploy to Cloudflare Workers
 
