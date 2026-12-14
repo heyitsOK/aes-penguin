@@ -4,27 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare encrypted penguin images and trace how AES-CBC recovers a message, one block at a time.">
-  <title>AES in pictures | Python Crypto Challenge</title>
+  <title>AES: ECB vs CBC | Python Crypto Challenge</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./trace.js"></script>
+  <script defer src="./block-select.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
   <header class="site-header wrap">
-    <span>Python Crypto Challenge</span>
+    <span><span class="prompt" aria-hidden="true">$ </span>Python Crypto Challenge</span>
     <a href="https://github.com/heyitsOK/python-crypto-challenge">View on GitHub ↗</a>
   </header>
   <main class="wrap">
     <section class="hero" aria-labelledby="title">
       <div class="intro">
-        <h1 id="title">AES in<br>pictures.</h1>
-        <p>One penguin, two ways to encrypt it. Drag the divider to see what each mode leaves visible.</p>
-        <a class="jump" href="#cbc">Trace CBC decryption ↓</a>
+        <h1 id="title" aria-label="AES ECB vs AES CBC"><span class="hero-ecb">AES ECB</span> <span class="hero-versus">vs</span> <span class="hero-cbc"><span>AES</span> <span>CBC</span></span></h1>
+        <p class="hero-description">ECB leaks patterns in the original image. CBC hides them by chaining blocks together. Drag the divider to compare the two modes.</p>
+        <a class="jump" href="#cbc">Try CBC with your own text ↓</a>
       </div>
       <figure class="comparison">
         <div class="picture" id="picture">
-          <img src="./assets/cbc_tux.png" width="441" height="535" alt="CBC output with no visible penguin outline">
-          <img class="ecb-image" src="./assets/ecb_tux.png" width="441" height="535" alt="ECB output with a visible penguin outline">
+          <img src="./assets/cbc_tux.png" width="441" height="535" alt="CBC output with no visible penguin outline" draggable="false">
+          <img class="ecb-image" src="./assets/ecb_tux.png" width="441" height="535" alt="ECB output with a visible penguin outline" draggable="false">
           <span class="divider" aria-hidden="true"></span>
         </div>
         <label class="slider-label" for="split"><span>ECB</span><span>Image split</span><span>CBC</span></label>
@@ -38,26 +39,100 @@
     <section id="cbc" class="walkthrough" aria-labelledby="cbc-title">
       <div>
         <h2 id="cbc-title">Recovering the message</h2>
-        <p>Follow two real AES-128 blocks encrypted with a fixed demo key and IV. XOR combines bytes bit by bit.</p>
+        <p>Cipher Block Chaining (CBC) is an AES mode used to keep data private in file formats and older network protocols. Chaining helps hide repeated patterns like the penguin outline above. CBC provides confidentiality. Detecting tampering requires a separate authentication mechanism.</p>
+        <p>Type a message below to see how CBC turns text into ciphertext and how someone with the same key and IV recovers it.</p>
         <a href="https://github.com/heyitsOK/python-crypto-challenge/blob/main/part1.py">Read the Python exercise ↗</a>
       </div>
-      <div class="trace">
-        <fieldset>
-          <legend>Ciphertext block</legend>
-          <label><input type="radio" name="block" value="0" checked> Block 1</label>
-          <label><input type="radio" name="block" value="1"> Block 2</label>
-        </fieldset>
-        <div aria-live="polite" aria-atomic="true">
-          <dl>
-            <dt>Selected ciphertext</dt><dd><code id="ciphertext"></code></dd>
-            <dt>After AES block decryption</dt><dd><code id="intermediate"></code></dd>
-            <dt id="previous-label">XOR with the IV</dt><dd><code id="previous"></code></dd>
-            <dt>Recovered plaintext bytes</dt><dd><code id="plaintext"></code></dd>
-          </dl>
-          <p class="result"><span>Decoded text</span><code id="decoded"></code></p>
-        </div>
-        <noscript>Enable JavaScript to explore the CBC blocks.</noscript>
+      <div class="message-form">
+        <label for="message">Sample text</label>
+        <textarea id="message" rows="3" maxlength="4096" aria-describedby="message-help">Meet me at noon. Bring the map.</textarea>
+        <p id="message-help">The trace updates as you type. A fixed demo key and IV keep the results repeatable. Real CBC encryption uses a fresh, unpredictable IV for each message.</p>
+        <p id="trace-error" role="alert" hidden></p>
       </div>
+      <div class="trace" id="trace" hidden>
+        <div class="trace-header">
+          <p id="message-summary" role="status"></p>
+          <div class="block-picker">
+            <label id="block-label" for="block">Block to inspect</label>
+            <div class="block-select" id="block-select"></div>
+          </div>
+        </div>
+        <section class="block-preview" aria-labelledby="preview-title">
+          <h3 id="preview-title">Plaintext block</h3>
+          <p>AES takes exactly 16 bytes at a time. UTF-8 turns the text into bytes, and PKCS#7 adds padding so the length is a multiple of 16.</p>
+          <div class="block-preview-pair">
+            <div class="byte-stage">
+              <h4>Plaintext text</h4>
+              <code class="block-text" id="block-text"></code>
+              <p id="block-text-note" hidden></p>
+            </div>
+            <div class="byte-stage">
+              <h4>Plaintext bytes (hex)</h4>
+              <code class="bytes" id="block-plaintext"></code>
+            </div>
+          </div>
+        </section>
+        <p class="padding-note" id="padding-note"></p>
+        <div class="flow-tabs" role="tablist" aria-label="CBC walkthrough">
+          <button type="button" role="tab" id="encrypt-tab" aria-selected="true" aria-controls="encrypt-panel">Encrypt</button>
+          <button type="button" role="tab" id="decrypt-tab" aria-selected="false" aria-controls="decrypt-panel" tabindex="-1">Decrypt</button>
+        </div>
+        <div>
+          <section class="flow" id="encrypt-panel" role="tabpanel" aria-labelledby="encrypt-tab" tabindex="0">
+            <div class="operation"><strong>⊕ XOR with <span id="chain-label"></span></strong>
+              <p>Mix the plaintext with the previous ciphertext block so repeated plaintext can encrypt differently. Block 1 uses a 16-byte initialization vector (IV) in place of a previous block. Real CBC uses a fresh, unpredictable IV to vary the ciphertext across messages.</p>
+              <div class="block-preview-pair xor-inputs xor-inputs-with-symbol">
+                <div class="byte-stage"><h4>Plaintext bytes</h4><code class="bytes" id="xor-plaintext"></code></div>
+                <span class="xor-symbol" aria-hidden="true">⊕</span>
+                <div class="byte-stage"><h4 id="encrypt-chain-title"></h4><code class="bytes" id="xor-chain"></code></div>
+              </div>
+            </div>
+            <div class="byte-stage">
+              <h4>Mixed block</h4><code class="bytes" id="mixed"></code>
+            </div>
+            <div class="operation"><strong>↓ AES encrypt</strong>
+              <p>AES turns the mixed bytes into ciphertext using the secret key.</p>
+            </div>
+            <div class="byte-stage cipher-stage">
+              <h4>Ciphertext block</h4><code class="bytes" id="encrypted"></code>
+            </div>
+          </section>
+          <section class="flow" id="decrypt-panel" role="tabpanel" aria-labelledby="decrypt-tab" tabindex="0" hidden>
+            <div class="byte-stage cipher-stage">
+              <h4>Ciphertext block</h4>
+              <p>Start with the same ciphertext block produced by encryption.</p>
+              <code class="bytes" id="cipher-input"></code>
+            </div>
+            <div class="operation"><strong>↓ AES decrypt</strong>
+              <p>The same key reverses the AES transformation. The bytes still contain the effect of chaining.</p>
+            </div>
+            <div class="byte-stage">
+              <h4>Mixed block</h4><code class="bytes" id="unwrapped"></code>
+            </div>
+            <div class="operation"><strong>⊕ XOR with <span id="unchain-label"></span></strong>
+              <p>XOR flips a bit wherever the chaining bit is 1. Using the original IV for block 1 or the previous ciphertext for later blocks flips those bits back.</p>
+              <div class="block-preview-pair xor-inputs xor-inputs-with-symbol">
+                <div class="byte-stage"><h4>Mixed bytes</h4><code class="bytes" id="xor-mixed"></code></div>
+                <span class="xor-symbol" aria-hidden="true">⊕</span>
+                <div class="byte-stage"><h4 id="decrypt-chain-title"></h4><code class="bytes" id="xor-unchain"></code></div>
+              </div>
+            </div>
+            <div class="byte-stage">
+              <h4>Recovered plaintext block</h4><code class="bytes" id="recovered"></code>
+            </div>
+            <div class="byte-stage recovered-text">
+              <h4>Recovered text for this block</h4>
+              <code class="block-text" id="recovered-block-text"></code>
+            </div>
+            <div class="result">
+              <h3>Recovered message</h3>
+              <p>Join the recovered blocks and use the final byte to determine how much padding to remove. Decode the remaining UTF-8 bytes to get the text back.</p>
+              <pre id="decoded"></pre>
+            </div>
+          </section>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to explore the CBC blocks.</noscript>
     </section>
   </main>
 </body>

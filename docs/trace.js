@@ -1,19 +1,55 @@
-// Fixed AES-128-CBC example with no padding.
-// Key: 000102030405060708090a0b0c0d0e0f
-// IV:  101112131415161718191a1b1c1d1e1f
-const blocks = [
-  {
-    "ciphertext": "d288ec6bd34595dbf88d09121520b73a",
-    "intermediate": "5d74776734787337796d3a7573727031",
-    "previous": "101112131415161718191a1b1c1d1e1f",
-    "plaintext": "4d656574206d65206174206e6f6f6e2e",
-    "text": "Meet me at noon."
-  },
-  {
-    "ciphertext": "ff89cb90a45f2d70d22d30d231c76708",
-    "intermediate": "90fa8505b465e1b39dad6473650e971a",
-    "previous": "d288ec6bd34595dbf88d09121520b73a",
-    "plaintext": "4272696e6720746865206d61702e2020",
-    "text": "Bring the map.  "
-  }
-];
+// Fixed public values keep the walkthrough repeatable across runs.
+const blockSize = 16;
+const demoKey = Uint8Array.from({ length: blockSize }, (_, index) => index);
+const demoIv = Uint8Array.from({ length: blockSize }, (_, index) => index + blockSize);
+
+function blockAt(bytes, index) {
+  const start = index * blockSize;
+  return bytes.subarray(start, start + blockSize);
+}
+
+function addPadding(bytes) {
+  const count = blockSize - bytes.length % blockSize;
+  const padded = new Uint8Array(bytes.length + count);
+  padded.set(bytes);
+  padded.fill(count, bytes.length);
+  return padded;
+}
+
+function xorBlock(block, chain) {
+  return block.map((byte, index) => byte ^ chain[index]);
+}
+
+async function traceMessage(message) {
+  const bytes = new TextEncoder().encode(message);
+  const algorithm = { name: 'AES-CBC', iv: demoIv };
+  const key = await crypto.subtle.importKey('raw', demoKey, 'AES-CBC', false, ['encrypt', 'decrypt']);
+  // Web Crypto applies PKCS#7 padding on encryption and strips it on decryption.
+  const ciphertext = new Uint8Array(await crypto.subtle.encrypt(algorithm, key, bytes));
+  const recovered = new Uint8Array(await crypto.subtle.decrypt(algorithm, key, ciphertext));
+
+  return {
+    size: bytes.length,
+    plaintext: addPadding(bytes),
+    recovered: addPadding(recovered),
+    ciphertext,
+    text: new TextDecoder('utf-8', { ignoreBOM: true }).decode(recovered),
+  };
+}
+
+function inspectBlock(trace, index) {
+  const chain = index === 0 ? demoIv : blockAt(trace.ciphertext, index - 1);
+  const plaintext = blockAt(trace.plaintext, index);
+  const recovered = blockAt(trace.recovered, index);
+
+  return {
+    chain,
+    plaintext,
+    mixed: xorBlock(plaintext, chain),
+    ciphertext: blockAt(trace.ciphertext, index),
+    // CBC decryption returns plaintext after XOR. Reverse the XOR for the AES stage.
+    unmixed: xorBlock(recovered, chain),
+    recovered,
+    dataBytes: Math.min(blockSize, Math.max(0, trace.size - index * blockSize)),
+  };
+}

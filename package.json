@@ -1,0 +1,15 @@
+{
+  "name": "python-crypto-challenge",
+  "private": true,
+  "scripts": {
+    "build": "esbuild web/block-select.jsx --bundle --minify --legal-comments=linked --global-name=blockSelect --outfile=docs/block-select.js && cat node_modules/@ui-sdk/react/LICENSE node_modules/@ui-sdk/core/LICENSE node_modules/react/LICENSE node_modules/react-dom/LICENSE node_modules/scheduler/LICENSE >> docs/block-select.js.LEGAL.txt"
+  },
+  "dependencies": {
+    "@ui-sdk/react": "0.1.0-beta.25",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  }
+}
